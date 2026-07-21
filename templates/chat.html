@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Support Chatbot</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f4f6f9; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .chat-container { width: 100%; max-width: 450px; height: 600px; background: #fff; box-shadow: 0 5px 15px rgba(0,0,0,0.1); display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; }
+        .chat-header { background: #2c3e50; color: #fff; padding: 15px; font-weight: bold; text-align: center; font-size: 1.1rem; }
+        .chat-box { flex: 1; padding: 15px; overflow-y: auto; background: #fdfdfd; display: flex; flex-direction: column; gap: 10px; }
+        .message { max-width: 75%; padding: 10px 14px; border-radius: 15px; font-size: 0.95rem; line-height: 1.4; }
+        .user-message { background: #007bff; color: #fff; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .bot-message { background: #e9ecef; color: #333; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .chat-input-area { display: flex; border-top: 1px solid #ddd; padding: 10px; background: #fff; }
+        .chat-input-area input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 5px; outline: none; font-size: 0.95rem; }
+        .chat-input-area button { background: #007bff; color: #fff; border: none; padding: 0 15px; margin-left: 8px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .chat-input-area button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">📚 Student Support Chatbot</div>
+    <div class="chat-box" id="chatBox">
+        <div class="message bot-message">Hello! Ask me anything about your documents or syllabus.</div>
+    </div>
+    <div class="chat-input-area">
+        <input type="text" id="userInput" placeholder="Type a message..." onkeydown="if(event.key === 'Enter') sendMessage()">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+    async function sendMessage() {
+        const inputEl = document.getElementById('userInput');
+        const chatBox = document.getElementById('chatBox');
+        const text = inputEl.value.trim();
+        
+        if (!text) return;
+
+        // Append User Message
+        chatBox.innerHTML += `<div class="message user-message">${text}</div>`;
+        inputEl.value = '';
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        try {
+            // Adjust route '/get' to match your Flask app routing
+            const response = await fetch('/get', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ msg: text })
+            });
+            const data = await response.text();
+
+            // Append Bot Message
+            chatBox.innerHTML += `<div class="message bot-message">${data}</div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+        } catch (error) {
+            chatBox.innerHTML += `<div class="message bot-message" style="color: red;">Error connecting to backend.</div>`;
+        }
+    }
+</script>
+
+</body>
+</html>
